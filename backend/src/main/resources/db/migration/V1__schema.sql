@@ -1,0 +1,12 @@
+CREATE TABLE users (id uuid PRIMARY KEY, email varchar(255) NOT NULL UNIQUE, password_hash varchar(255) NOT NULL, name varchar(255) NOT NULL, role varchar(30) NOT NULL CHECK(role IN ('CUSTOMER','LENDER','ADMIN')), created_at timestamptz NOT NULL);
+CREATE TABLE consents (id uuid PRIMARY KEY, customer_id uuid NOT NULL REFERENCES users, lender_id uuid NOT NULL REFERENCES users, purpose varchar(255) NOT NULL, scope varchar(30) NOT NULL CHECK(scope IN ('BALANCES','TRANSACTIONS')), from_date date NOT NULL, to_date date NOT NULL CHECK(to_date >= from_date), expires_at timestamptz NOT NULL, status varchar(30) NOT NULL CHECK(status IN ('PENDING','ACTIVE','REJECTED','REVOKED','EXPIRED')), created_at timestamptz NOT NULL);
+CREATE INDEX ix_consent_customer ON consents(customer_id,created_at DESC);
+CREATE INDEX ix_consent_lender ON consents(lender_id,created_at DESC);
+CREATE TABLE financial_data_requests (id uuid PRIMARY KEY, consent_id uuid NOT NULL REFERENCES consents, lender_id uuid NOT NULL REFERENCES users, idempotency_key varchar(100) NOT NULL, payload_hash varchar(64) NOT NULL, scope varchar(30) NOT NULL, from_date date NOT NULL, to_date date NOT NULL CHECK(to_date >= from_date), simulation varchar(30) NOT NULL, status varchar(30) NOT NULL CHECK(status IN ('PENDING','PROCESSING','COMPLETED','FAILED')), failure_reason varchar(255), created_at timestamptz NOT NULL, CONSTRAINT uk_lender_idempotency UNIQUE(lender_id,idempotency_key));
+CREATE INDEX ix_request_consent ON financial_data_requests(consent_id);
+CREATE INDEX ix_request_lender ON financial_data_requests(lender_id,created_at DESC);
+CREATE TABLE financial_data (id uuid PRIMARY KEY, request_id uuid NOT NULL UNIQUE REFERENCES financial_data_requests, payload text NOT NULL, created_at timestamptz NOT NULL);
+CREATE TABLE webhook_events (id uuid PRIMARY KEY, event_id uuid NOT NULL UNIQUE, request_id uuid NOT NULL REFERENCES financial_data_requests(id), event_type varchar(40) NOT NULL, created_at timestamptz NOT NULL);
+CREATE TABLE audit_logs (id uuid PRIMARY KEY, actor_id uuid REFERENCES users(id), consent_id uuid REFERENCES consents(id), request_id uuid REFERENCES financial_data_requests(id), action varchar(100) NOT NULL, outcome varchar(255) NOT NULL, created_at timestamptz NOT NULL);
+CREATE INDEX ix_audit_created ON audit_logs(created_at DESC);
+CREATE INDEX ix_audit_consent ON audit_logs(consent_id,created_at DESC);

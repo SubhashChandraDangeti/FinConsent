@@ -1,0 +1,49 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: finconsent
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/finconsent}
+    username: ${DB_USER:finconsent}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when_authorized
+      roles: ADMIN
+logging:
+  level:
+    root: INFO
+    org.springframework: INFO
+    # Spring Boot's debug mode enables the web logging group. Keep body converters quiet.
+    org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor: OFF
+    org.springframework.web.servlet.mvc.method.annotation.HttpEntityMethodProcessor: OFF
+    # Resolved validation exceptions can include rejected field values.
+    org.springframework.web.servlet.mvc.method.annotation.ExceptionHandlerExceptionResolver: WARN
+    org.springframework.web.client.DefaultRestClient: INFO
+  pattern:
+    level: "%5p [cid:%X{correlationId:-none}]"
+app:
+  jwt-secret: ${JWT_SECRET}
+  webhook-secret: ${WEBHOOK_SECRET}
+  bank-token: ${BANK_TOKEN}
+  bank-url: ${BANK_URL:http://localhost:8081}
+  timeout-ms: ${BANK_TIMEOUT_MS:2000}
+  retry-delay-ms: ${RETRY_DELAY_MS:200}
+  seed-demo: ${SEED_DEMO:false}
+  demo-password: ${DEMO_PASSWORD:}
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

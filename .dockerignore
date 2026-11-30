@@ -1,0 +1,7 @@
+.git
+.tools
+**/target
+**/node_modules
+frontend/dist
+.env
+docs

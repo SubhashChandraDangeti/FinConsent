@@ -1,0 +1,16 @@
+.env
+.tools/
+**/target/
+**/node_modules/
+frontend/dist/
+*.log
+*.hprof
+replay_pid*
+.idea/
+.vscode/
+__pycache__/
+/docs/
+/scripts/
+/postman/
+/IMPLEMENTATION_PLAN.md
+/PROGRESS.md

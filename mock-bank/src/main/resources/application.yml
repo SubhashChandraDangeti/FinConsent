@@ -1,0 +1,22 @@
+server:
+  port: 8081
+spring:
+  application:
+    name: mock-bank
+logging:
+  level:
+    # The simulated report must stay out of logs, including in debug mode.
+    org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor: OFF
+    org.springframework.web.servlet.mvc.method.annotation.HttpEntityMethodProcessor: OFF
+    org.springframework.web.client.DefaultRestClient: INFO
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+app:
+  webhook-url: ${WEBHOOK_URL:http://localhost:8080/api/webhooks/bank}
+  webhook-secret: ${WEBHOOK_SECRET}
+  bank-token: ${BANK_TOKEN}
+  delay-ms: ${BANK_DELAY_MS:1500}
+  retry-delay-ms: ${RETRY_DELAY_MS:200}
